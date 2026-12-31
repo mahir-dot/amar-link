@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অ্যাডমিন: লিংক বানান</title>
+<style>
+:root{color-scheme:light dark}
+body{font:17px/1.6 system-ui,sans-serif;max-width:32rem;margin:auto;padding:1.5rem}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:.8rem;margin:.4rem 0;border-radius:10px;border:1px solid #888}
+button{background:#0b6b52;color:#fff;font-weight:700;border:0}
+p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1>অ্যাডমিন</h1>
+<input id="token" type="password" placeholder="GitHub token" aria-label="GitHub token">
+<h2>ফাইল</h2>
+<input id="file" type="file" aria-label="ফাইল">
+<button id="up">ফাইলের লিংক বানান</button>
+<h2>অথবা লিংক</h2>
+<input id="url" inputmode="url" placeholder="https://..." aria-label="লিংক">
+<button id="mk">লিংক বানান</button>
+<p id="msg" role="status"></p>
+<input id="out" readonly aria-label="নতুন লিংক">
+<button id="copy">কপি করুন</button>
+<script>
+const $=id=>document.getElementById(id);
+const user=location.hostname.split('.')[0], repo=location.pathname.split('/')[1];
+const base=new URL('.',location.href).href;
+const say=t=>$('msg').textContent=t;
+$('mk').onclick=()=>{
+  let s=$('url').value.trim();
+  if(!s) return say('আগে লিংক দিন');
+  if(!/^https?:\/\//i.test(s)) s='https://'+s;
+  $('out').value=base+'#u='+encodeURIComponent(s); say('লিংক তৈরি');
+};
+$('up').onclick=async()=>{
+  const f=$('file').files[0], t=$('token').value.trim();
+  if(!f||!t) return say('token আর ফাইল দুটোই দিন');
+  if(f.size>20e6) return say('২০ MB-এর ছোট ফাইল দিন');
+  $('up').disabled=true; say('আপলোড হচ্ছে...');
+  try{
+    const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+    const name=Date.now()+'-'+f.name.replace(/[^\w.-]+/g,'_');
+    const res=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/files/${name}`,{method:'PUT',headers:{Authorization:'Bearer '+t},body:JSON.stringify({message:'upload '+name,content:data})});
+    if(!res.ok) throw new Error(res.status);
+    $('out').value=base+'files/'+name; say('হয়েছে। ১-২ মিনিট পর লিংকটি চালু হবে।');
+  }catch(e){say('আপলোড হয়নি ('+e.message+')। token আর ইন্টারনেট দেখুন।')}
+  $('up').disabled=false;
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('out').value);say('কপি হয়েছে')}catch(e){$('out').select()}
+};
+</script>
+</body>
+</html>

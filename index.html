@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Chrome লিঙ্ক মেকার</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef3fb;--card:#fff;--ink:#14213d;--blue:#1d5fd6;--line:#b9c8e2}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a30;--card:#182641;--ink:#e8eefb;--blue:#6c9cff;--line:#34476b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Siliguri",system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:40px 20px}
+h1{font-size:2rem;line-height:1.3;margin:0 0 20px}
+input,button,.btn{display:block;width:100%;font:inherit;padding:14px;border-radius:10px;margin-top:12px}
+input{border:2px solid var(--line);background:var(--card);color:var(--ink)}
+button,.btn{border:0;background:var(--blue);color:#fff;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+@media (prefers-color-scheme:dark){button,.btn{color:#0f1a30}}
+p{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="make" hidden>
+    <h1>লিঙ্ক দিন, Chrome-এ খোলার লিঙ্ক নিন</h1>
+    <input id="in" type="url" placeholder="এখানে লিঙ্ক পেস্ট করুন" aria-label="আসল লিঙ্ক">
+    <button id="gen">নতুন লিঙ্ক বানান</button>
+    <p id="msg" role="status"></p>
+    <div id="res" hidden>
+      <input id="out" readonly aria-label="নতুন লিঙ্ক">
+      <button id="copy">লিঙ্ক কপি করুন</button>
+    </div>
+  </section>
+  <section id="go" hidden>
+    <h1>আপনি যাচ্ছেন <span id="host"></span> সাইটে</h1>
+    <p id="full"></p>
+    <a class="btn" id="open">Chrome-এ খুলুন</a>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const enc = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0)));
+function valid(s){
+  try { const u = new URL(s); return /^https?:$/.test(u.protocol) ? u : null; } catch { return null; }
+}
+const code = new URLSearchParams(location.search).get('u');
+let target = null;
+try { if (code) target = valid(dec(code)); } catch {}
+
+if (target) {
+  $('go').hidden = false;
+  $('host').textContent = target.hostname;
+  $('full').textContent = target.href;
+  const ua = navigator.userAgent;
+  const android = /Android/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua);
+  const inApp = /; wv\)|FBAN|FBAV|Instagram|musical_ly|BytedanceWebview|Line\//i.test(ua) || (ios && !/Safari|CriOS/.test(ua));
+  if (android && inApp) {
+    const intent = 'intent://' + location.host + location.pathname + location.search +
+      '#Intent;scheme=' + location.protocol.slice(0,-1) + ';package=com.android.chrome;end';
+    $('open').href = intent;
+    location.href = intent;
+  } else if (ios && inApp) {
+    $('open').href = location.href.replace(/^http/, 'googlechrome');
+  } else {
+    $('open').textContent = 'খুলুন';
+    $('open').href = target.href;
+    setTimeout(() => location.replace(target.href), 1200);
+  }
+} else {
+  $('make').hidden = false;
+  if (code) $('msg').textContent = 'এই লিঙ্কটি ভাঙা। নিচে আসল লিঙ্ক দিয়ে আবার বানান।';
+}
+
+$('gen').onclick = () => {
+  let v = $('in').value.trim();
+  if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
+  const u = valid(v);
+  $('res').hidden = !u;
+  if (!u) { $('msg').textContent = 'সঠিক ওয়েব লিঙ্ক দিন, যেমন https://youtube.com'; return; }
+  if (!/^https?:$/.test(location.protocol)) {
+    $('res').hidden = true;
+    $('msg').textContent = 'আগে এই ফাইলটি অনলাইনে হোস্ট করুন, তারপর লিঙ্ক বানান।';
+    return;
+  }
+  $('msg').textContent = 'নতুন লিঙ্ক তৈরি হয়েছে।';
+  $('out').value = location.origin + location.pathname + '?u=' + enc(u.href);
+  $('copy').textContent = 'লিঙ্ক কপি করুন';
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('out').value); $('copy').textContent = 'কপি হয়েছে'; }
+  catch { $('out').select(); $('msg').textContent = 'লিঙ্কটি চেপে ধরে কপি করুন।'; }
+};
+</script>
+</body>
+</html>
