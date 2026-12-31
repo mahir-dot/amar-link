@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>New Year Surprise</title>
+<meta name="claude:search" content="An animated New Year wishing surprise page with a curtain countdown, photo polaroids, a chat message, a swinging card and fireworks. Names and photos can be changed. Also a New Year greeting website.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Caveat:wght@700&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit;margin:0;padding:0}
+body{background:#12080d;color:#fff5ee;font-family:system-ui,sans-serif;text-align:center;overflow-x:hidden}
+h1,h2{font-family:'Playfair Display',serif}
+section{min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;padding:40px 16px}
+button,label.b{background:#ffb02e;color:#241000;border:0;border-radius:30px;padding:12px 22px;font-weight:700;cursor:pointer}
+#gate{position:fixed;inset:0;z-index:5;justify-content:center;background:repeating-linear-gradient(90deg,#5b0717 0,#c4213d 30px,#5b0717 60px);transition:transform 1.2s}
+#gate.open{transform:translateY(-100%)}
+#cd{display:flex;gap:8px}#cd div{background:#160a0a;border-radius:10px;padding:10px;min-width:64px;font-size:30px;font-weight:700}
+#cd small{display:block;font-size:10px;opacity:.6}
+#year{position:fixed;inset:0;z-index:4;background:#000;display:none;place-items:center;font:900 26vw system-ui}
+.hero{background:#fdf8f0;color:#1b1210}.hero h1{font-size:13vw;line-height:1}.hero span,.hand{color:#e8791c;font-family:Caveat,cursive}
+.reel{width:100%;height:250px;perspective:900px;display:grid;place-items:center;overflow:hidden}
+#reel{position:relative;width:100px;height:140px;transform-style:preserve-3d;animation:spin 16s linear infinite}
+#reel .ph{position:absolute;inset:0;border-radius:12px;transform:rotateY(calc(var(--i)*45deg)) translateZ(140px)}
+@keyframes spin{from{transform:rotateX(-10deg) rotateY(0)}to{transform:rotateX(-10deg) rotateY(-360deg)}}
+.ph{background:linear-gradient(135deg,#ff8fab,#ffc86b);display:grid;place-items:center;font-size:34px;background-size:cover;background-position:center}
+.polas{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+.pola{background:#fff;color:#222;padding:8px 8px 4px;box-shadow:0 8px 20px #0007;rotate:-5deg;font:700 22px Caveat,cursive}
+.pola:nth-child(even){rotate:6deg}.pola .ph{width:135px;height:150px}
+#note{background:#fffaf0;color:#3a2418;width:min(320px,100%);min-height:190px;border-radius:6px 18px 18px 6px;border-left:12px solid #8c2036;padding:24px;font:700 26px Caveat,cursive;display:grid;place-items:center}
+.swing{transform-origin:top center;animation:sw 3s ease-in-out infinite alternate}@keyframes sw{from{rotate:-9deg}to{rotate:9deg}}
+.rope{width:5px;height:90px;background:#222;margin:auto}
+#card{width:200px;height:270px;border-radius:16px;background:#f3e9d6;color:#38261a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#card .ph{width:150px;height:150px;border-radius:10px}
+#chat{width:min(300px,100%);height:440px;border:8px solid #333;border-radius:36px;background:#111;padding:18px 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;overflow:hidden}
+.msg{background:#ffa53b;color:#201000;padding:10px 14px;border-radius:16px 16px 4px 16px;align-self:flex-end;max-width:85%;text-align:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(420px,100%)}.grid .ph{aspect-ratio:4/5;border-radius:12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#lock{position:fixed;inset:0;z-index:6;min-height:0;justify-content:safe center;overflow:auto;gap:14px;padding:20px;background:radial-gradient(circle at 50% 20%,#7a1c4b,#1b0713 70%);transition:opacity .6s}
+#dots{display:flex;gap:16px}#dots i{width:16px;height:16px;border-radius:50%;border:2px solid #ffc86b}#dots i.on{background:#ffc86b;box-shadow:0 0 12px #ffc86b}
+#pad{display:grid;grid-template-columns:repeat(3,68px);gap:12px}#pad button{height:68px;border-radius:50%;background:#ffffff18;color:#fff;border:1px solid #ffffff40;font-size:24px}
+.bad{animation:shake .4s}@keyframes shake{25%{translate:-12px}75%{translate:12px}}
+#book{position:relative;width:min(280px,80vw);height:370px;perspective:1200px}
+.page{position:absolute;inset:0;background:#fffaf0;color:#3a2418;border-radius:4px 14px 14px 4px;border-left:8px solid #8c2036;box-shadow:0 6px 16px #0006;transform-origin:left;transition:transform .9s,opacity .9s;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;font:700 26px Caveat,cursive;cursor:pointer}
+.page .ph{width:180px;height:200px;border-radius:8px}.page.turn{transform:rotateY(-160deg);opacity:0;pointer-events:none}
+#vids{display:grid;gap:10px;width:min(420px,100%)}#vids video{width:100%;border-radius:12px}
+#player{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));right:12px;z-index:2}
+:root{--gold:linear-gradient(120deg,#a97c35,#fbe7a8 45%,#c99a45)}
+body{background:radial-gradient(ellipse at top,#2b0d1c,#0b0509 60%) fixed;color:#f8eedc;font-family:'Cormorant Garamond',Georgia,serif;font-size:19px}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background-image:radial-gradient(#fbe7a8 1px,transparent 1.5px),radial-gradient(#fbe7a866 1px,transparent 1.5px);background-size:130px 170px,90px 110px;animation:tw 4s ease-in-out infinite alternate}@keyframes tw{from{opacity:.08}to{opacity:.35}}
+h1,h2{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.25;padding-bottom:4px}h2{font-size:32px}
+h2::after{content:'';display:block;width:70px;height:1px;margin:10px auto 0;background:var(--gold)}
+button,label.b{background:var(--gold);box-shadow:0 6px 24px #c99a4555;font:700 17px 'Cormorant Garamond',serif;letter-spacing:1px}
+button:active{scale:.95}
+#gate{background:repeating-linear-gradient(90deg,#1d0209 0,#6e0f26 34px,#1d0209 68px);box-shadow:inset 0 0 120px #000}
+#lock{background:radial-gradient(circle at 50% 15%,#4a1430,#0b0509 70%)}
+#pad button,#cd div{background:#ffffff0d;border:1px solid #d8b26288;color:#fbe7a8;box-shadow:inset 0 0 14px #d8b26222;backdrop-filter:blur(8px)}
+#year{color:#e9c877;font-family:'Playfair Display',serif}
+.hero{background:linear-gradient(#14070d,#2b0d1c);color:#f8eedc}.hero span,.hand{color:#e9c877}
+.pola,.reel .ph{border:1px solid #d8b262}.ph{background-color:#4a1430;background-image:linear-gradient(135deg,#4a1430,#9c4a5c)}
+.page{background:linear-gradient(135deg,#fffaf0,#f1e2c4);border-left-color:#b88a3e;outline:1px solid #d8b262;outline-offset:-10px}
+#card{background:linear-gradient(160deg,#241019,#0d0609);color:#fbe7a8;border:1px solid #d8b262;box-shadow:0 20px 40px #000a}
+.rope{background:var(--gold);width:3px}
+#chat{border-color:#b88a3e;background:#0f080c}.msg{background:var(--gold)}
+.grid .ph{border:1px solid #d8b262;box-shadow:0 10px 24px #0008}
+section.rv:not(#lock):not(#gate)>*{opacity:0;translate:0 30px;transition:opacity 1s,translate 1s}section.rv.in>*{opacity:1!important;translate:0 0!important}
+#book .page{background:linear-gradient(160deg,#3a1226,#12070d);color:#fbe7a8;border:2px solid #d8b262;border-radius:24px;outline:1px solid #d8b26266;outline-offset:-12px;box-shadow:0 18px 40px #000a;transform-origin:center bottom;transform:translateY(calc(var(--d)*-12px)) rotate(calc(var(--d)*var(--s)*4deg)) scale(calc(1 - var(--d)*.04));transition:transform .6s cubic-bezier(.3,1.4,.5,1),opacity .5s;backface-visibility:visible}
+#book .page .ph{border-radius:50%;width:180px;height:180px;border:3px solid #d8b262}
+#book .page.fly{transform:translateX(130%) rotate(28deg);opacity:0}
+#grid{display:block;position:relative;width:min(330px,86vw);aspect-ratio:3/4;border:2px solid #d8b262;border-radius:180px 180px 20px 20px;padding:10px;box-shadow:0 0 45px #d8b26255}
+#grid .ph{position:absolute;inset:10px;aspect-ratio:auto;border-radius:170px 170px 14px 14px;font-size:70px;opacity:0;animation:slide 12s infinite}
+#grid .ph:nth-child(2){animation-delay:3s}#grid .ph:nth-child(3){animation-delay:6s}#grid .ph:nth-child(4){animation-delay:9s}
+@keyframes slide{0%{opacity:0;transform:scale(1.12)}6%,25%{opacity:1}31%,100%{opacity:0;transform:scale(1)}}
+#grid,#grid .ph{border:0;border-radius:0;box-shadow:none;-webkit-mask:var(--heart) center/100% 100% no-repeat;mask:var(--heart) center/100% 100% no-repeat}
+#grid{--heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90' preserveAspectRatio='none'%3E%3Cpath d='M50 90C20 68 0 50 0 27C0 11 12 0 27 0C37 0 46 6 50 15C54 6 63 0 73 0C88 0 100 11 100 27C100 50 80 68 50 90Z'/%3E%3C/svg%3E");width:min(350px,90vw);aspect-ratio:10/9;padding:0;background:var(--gold)}
+#grid .ph{inset:6px}
+.ph{background-position:center 28%}
+</style>
+</head>
+<body>
+<section id="lock">
+  <div style="font-size:52px">🔐💝</div>
+  <h2>A Secret Surprise</h2>
+  <p id="hint">Enter the password to open</p>
+  <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="pad"></div>
+</section>
+<section id="gate">
+  <h1><span class="nm"></span>’s New Year</h1>
+  <div id="cd"></div>
+  <button id="go">Open Surprise 🎁</button>
+  <label class="b">Add Photos 📷<input id="up" type="file" accept="image/*" multiple hidden></label>
+</section>
+<div id="year">2026</div>
+<canvas id="fw"></canvas>
+<button id="player">🎵 Play song</button>
+<section class="hero">
+  <h1>Happy<br>New Year<br><span class="nm"></span></h1>
+  <p id="wish"></p>
+  <div class="reel"><div id="reel"></div></div>
+</section>
+<section><h2>Our Little Moments</h2><div class="polas" id="polas"></div></section>
+<section><h2>Reasons You’re Special</h2><div id="book"></div><button id="next">Next card →</button></section>
+<section style="justify-content:flex-start;padding-top:0"><div class="swing"><div class="rope"></div><div id="card"><div class="ph">💞</div><b class="nm"></b><span>VIP of my heart · 2027</span></div></div></section>
+<section><h2>A Message For You</h2><div id="chat"></div></section>
+<section><h2>Favourite Memories</h2><div class="grid" id="grid"></div><div id="vids"></div><label class="b">Add Videos 🎬<input id="vup" type="file" accept="video/*" multiple hidden></label><button id="boom">More Fireworks 🎆</button><p class="hand">With love, <span id="from"></span></p></section>
+<script>
+// ===== EKHANE NIJER MOTO BODLAN =====
+const CONFIG={
+ name:"Sweety",
+ from:"Your Name",
+ wish:"Here’s to a brand new year filled with love, laughter and all the happiness your heart can hold.",
+ reasons:["Your smile fixes my worst days 😊","You listen even when I talk nonsense","You make ordinary days feel special ✨","2027 is better because you’re in it ❤️"],
+ chat:["Happy New Year! 🎉","Thank you for being in my life.","I hope 2027 gives you everything you wish for.","Stay with me, always ❤️"],
+ photos:["img/p1.jpg","img/p2.jpg","img/p3.jpg","img/p4.jpg","img/p5.jpg","img/p6.jpg","img/p7.jpg","img/p8.jpg","img/p9.jpg","img/p10.jpg","img/p11.jpg","img/p12.jpg"],
+ music:""   // "song.mp3"
+};
+// =====================================
+const $=s=>document.querySelector(s);
+document.querySelectorAll('.nm').forEach(e=>e.textContent=CONFIG.name);
+$('#wish').textContent=CONFIG.wish;$('#from').textContent=CONFIG.from;
+let photos=CONFIG.photos;
+const emo=['💖','🌸','✨','🎉','🌙','🎁'];
+function ph(i){const d=document.createElement('div');d.className='ph';if(photos.length)d.style.backgroundImage=`url("${photos[i%photos.length]}")`;else d.textContent=emo[i%6];return d}
+function draw(){
+ $('#reel').replaceChildren(...Array.from({length:8},(_,i)=>{const d=ph(i);d.style.setProperty('--i',i);return d}));
+ $('#polas').replaceChildren(...['Cutie 🥰','My fav 💕','Us ✨','Always ♾️'].map((t,i)=>{const d=document.createElement('div');d.className='pola';d.append(ph(i),t);return d}));
+ $('#grid').replaceChildren(...[0,1,2,3].map(ph));
+ $('#card .ph').replaceWith(ph(0));
+}
+draw();
+$('#up').onchange=e=>{photos=[...e.target.files].map(f=>URL.createObjectURL(f));draw();book();$('label.b').firstChild.textContent=photos.length+' photos added ✅'};
+const target=new Date(2027,0,1);
+function tick(){let s=Math.max(0,(target-Date.now())/1000|0);
+ $('#cd').innerHTML=[['DAYS',s/86400|0],['HRS',s/3600%24|0],['MIN',s/60%60|0],['SEC',s%60]].map(([l,v])=>`<div>${String(v).padStart(2,'0')}<small>${l}</small></div>`).join('')}
+tick();setInterval(tick,1000);
+function stack(a){a.forEach((d,i)=>{d.style.zIndex=50-i;d.style.setProperty('--d',Math.min(i,3));d.style.setProperty('--s',i%2?1:-1)})}
+let deck=[],busy=false;
+function book(){deck=CONFIG.reasons.map((t,i)=>{const d=document.createElement('div');d.className='page';d.append(ph(i),t);d.onclick=turn;return d});stack(deck);$('#book').replaceChildren(...deck)}
+function turn(){if(busy)return;busy=true;const d=deck[0];d.classList.add('fly');setTimeout(()=>{deck.push(deck.shift());stack(deck);d.classList.remove('fly');busy=false},500)}
+book();$('#next').onclick=turn;
+$('#vup').onchange=e=>$('#vids').replaceChildren(...[...e.target.files].map(f=>{const v=document.createElement('video');v.src=URL.createObjectURL(f);v.controls=true;v.playsInline=true;return v}));
+$('#player').onclick=()=>music();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.15});
+document.querySelectorAll('section:not(#lock):not(#gate)').forEach(s=>{s.classList.add('rv');io.observe(s)});
+function music(){
+ if(CONFIG.music){new Audio(CONFIG.music).play().catch(()=>{});return}
+ const a=new(window.AudioContext||window.webkitAudioContext)();
+ [523,659,784,1047,880,784,659,784,1047].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.35;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.6)})
+}
+const c=$('#fw'),x=c.getContext('2d');let P=[];
+let sn=0;
+function explode(){const bx=c.width*(.15+Math.random()*.7),by=c.height*(.12+Math.random()*.45),h=[45,330,200,280,120,0][Math.random()*6|0],s=sn++%5,N=60;
+ for(let i=0;i<N;i++){const a=i/N*6.283;let v=3.6,vx,vy;
+  if(s===0){vx=16*Math.sin(a)**3*.23;vy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*.23}
+  else{if(s===1){const f=(i%12)/12;v=1.6+3.2*Math.abs(1-2*f)}
+   if(s===2)v=i%2?4:2;if(s===3)v=1+3.5*Math.abs(Math.cos(3*a));if(s===4)v=.8+i/N*4;
+   const b=s===1?i/N*6.283-1.571:s===4?a*3:a;vx=Math.cos(b)*v;vy=Math.sin(b)*v}
+  P.push({x:bx,y:by,vx,vy,h:s===2&&i%2?45:h,l:65+Math.random()*20})}}
+function burst(){c.width=innerWidth;c.height=innerHeight;for(let k=0;k<10;k++)setTimeout(explode,k*450)}
+(function loop(){x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';
+ P=P.filter(p=>p.l-->0);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vx*=.975;p.vy=p.vy*.975+.05;x.fillStyle=`hsla(${p.h},100%,${p.l%9<2?92:65}%,${p.l/80})`;x.beginPath();x.arc(p.x,p.y,2.2,0,6.283);x.fill()}requestAnimationFrame(loop)})();
+$('#boom').onclick=burst;
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();CONFIG.chat.forEach((t,i)=>setTimeout(()=>{const m=document.createElement('div');m.className='msg';m.textContent=t;$('#chat').append(m)},i*1300))}},{threshold:.6}).observe($('#chat'));
+let pin='';
+const dots=()=>document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i<pin.length));
+['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k=>{
+ const b=document.createElement('button');b.textContent=k;if(!k)b.style.visibility='hidden';
+ b.onclick=()=>{
+  if(pin.length===4)return;
+  pin=k==='⌫'?pin.slice(0,-1):pin+k;dots();
+  if(pin.length<4)return;
+  if(pin==='0821'){$('#hint').textContent='Unlocked 💖';$('#lock').style.opacity=0;setTimeout(()=>$('#lock').remove(),600)}
+  else{$('#hint').textContent='Wrong password, try again 🙈';$('#dots').classList.add('bad');setTimeout(()=>{pin='';dots();$('#dots').classList.remove('bad')},500)}
+ };
+ $('#pad').append(b);
+});
+$('#go').onclick=()=>{
+ music();scrollTo(0,0);const y=$('#year');y.style.display='grid';$('#gate').classList.add('open');
+ let v=1990;const t=setInterval(()=>{y.textContent=++v;if(v===2027){clearInterval(t);burst();setTimeout(()=>y.style.display='none',1500)}},60);
+};
+</script>
+</body>
+</html>
